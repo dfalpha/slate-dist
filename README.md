@@ -13,4 +13,4 @@ Install a Slate server:
 | Windows 11 | `irm https://get.slatepanel.app/windows \| iex` (elevated PowerShell 7) |
 | macOS (beta) | `curl -fsSL https://get.slatepanel.app/mac \| sh` |
 
-Mirrored from slate@9fa4074a440038416dc8700739da7ee397d49a31.
+Mirrored from slate@f338f53050f4789c8fd8657423c9c6c0a5f88e17.
