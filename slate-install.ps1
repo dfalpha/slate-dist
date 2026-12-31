@@ -678,7 +678,7 @@ function Show-Finish {
     # an admin starts a link, readable only through the authenticated admin API.
     Write-Host "Connect this server to your Slate account in the setup page's second step."
     Write-Host "To do it later instead, sign in to the admin panel and"
-    Write-Host "  open the Licence tab, click Link to my Slate account, and type the"
+    Write-Host "  open the Licence tab, click Sign in to my Slate account, and type the"
     Write-Host "  code at $PortalLink"
     Write-Host ""
     Write-Host "Keep this PC on. Windows Update reboots and sleep both take the house's"

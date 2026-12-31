@@ -1373,7 +1373,7 @@ finish() {
     # admin API, so this names where it appears rather than printing one.
     log "Connect this server to your Slate account in the setup page's second"
     log "step. To do it later instead, sign in to the admin panel and"
-    log "  open the Licence tab, click Link to my Slate account, and type the"
+    log "  open the Licence tab, click Sign in to my Slate account, and type the"
     log "  code at $SLATE_PORTAL_LINK_URL"
 
     if [ "$DRY_RUN" -eq 1 ]; then
