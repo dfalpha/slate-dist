@@ -671,9 +671,6 @@ env_current_value() {
 # script only ever installs the host-networking shape.
 env_installer_default() {
     case "$1" in
-        # Under host networking the compose bridge does not exist, so caddy
-        # reaches the server as another process on the same host.
-        SLATE_UPSTREAM) printf 'localhost:8080' ;;
         # Deliberately blank on host networking: mediamtx finds the real LAN
         # interface itself.
         SLATE_HOST_LAN_IP) printf '' ;;

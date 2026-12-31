@@ -7,17 +7,11 @@
 # On a VM with genuine bridged LAN access (Hyper-V External Switch), plain
 # host networking works as intended. Apply alongside the base file, e.g.:
 #   docker compose -f docker-compose.yml -f infra/docker-compose.host-network.yml \
-#     --profile staging up -d server-staging caddy watchtower
-#
-# All three services are listed here so this one file works on any of the
-# three hosts - compose only starts whichever ones are actually named on
-# the command line.
+#     up -d
 #
 # A container on host networking leaves the compose-managed bridge network
-# entirely, so caddy's SLATE_UPSTREAM (normally a compose service name like
-# "server:8080") stops resolving. Set SLATE_UPSTREAM=localhost:8080 in this
-# VM's .env - server/server-staging and caddy share the host's own network
-# namespace here, regardless of which one is actually running.
+# entirely: compose service names stop resolving, and server and caddy share
+# the host's own network namespace.
 #
 # Published ports on the base services are harmlessly discarded under host
 # networking (compose warns "Published ports are discarded when using host
@@ -52,15 +46,6 @@ services:
       # `stems` likewise stays on the bridge network, published to loopback
       # only (below).
       - SLATE_STEMS_URL=http://127.0.0.1:47812
-
-  server-staging:
-    network_mode: host
-    environment:
-      - SLATE_DOORBELL_RTSP_URL=rtsp://127.0.0.1:8554/doorbell
-      - SLATE_DOORBELL_WHEP_URL=http://127.0.0.1:8889/doorbell/whep
-      # `soloist` stays on the bridge network (see docker-compose.yml) and
-      # publishes its ports to loopback, which is this namespace.
-      - SLATE_SOLOIST_HOST=127.0.0.1
 
   mediamtx:
     network_mode: host

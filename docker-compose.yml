@@ -13,7 +13,7 @@ services:
   # registry, open to Slate accounts with a licence. The installer signs the
   # host in once (a browser approval) and the credential sits in root's docker
   # config, which the updater mounts. Only PROMOTED builds are there; per-merge
-  # builds stay on GHCR (server-staging below).
+  # builds stay on GHCR.
   server:
     image: registry.slatepanel.app/slate/server:production
     container_name: slate-server
@@ -77,54 +77,6 @@ services:
     env_file:
       - path: .env
         required: false
-
-  # Staging instance: same published image as `server`, test config -
-  # differentiated purely by env vars below, not a separate build (issue
-  # 0.11). CI (see .github/workflows/ci.yml, publish job) health-checks this
-  # same image ephemerally inside the GitHub Actions runner on every merge
-  # to main before promoting it to :latest - see infra/README.md. A
-  # persistent staging host pulls that same :latest and is kept current
-  # automatically by `watchtower` below (labeled, interval polling) - no
-  # git checkout or local build ever needed here.
-  #
-  # No such host has existed since 2026-09-07: the staging host was retired
-  # (infra/README.md, "Staging host: decommissioned"). This service is
-  # kept, profile-gated, so staging can be brought back without
-  # re-deriving any of it - it costs nothing while nothing names the
-  # profile.
-  server-staging:
-    image: ghcr.io/dfalpha/slate-server:latest
-    container_name: slate-server-staging
-    restart: unless-stopped
-    labels:
-      - "com.centurylinklabs.watchtower.enable=true"
-    ports:
-      - "8081:8080"
-    volumes:
-      - slate-data-staging:/data
-    environment:
-      - NODE_ENV=staging
-      - SLATE_DATA_DIR=/data
-      - SLATE_DOORBELL_RTSP_URL=rtsp://mediamtx:8554/doorbell
-      # The Spotify player sidecar (`soloist` below), by service name on this
-      # network; infra/docker-compose.host-network.yml points it at loopback.
-      - SLATE_SOLOIST_HOST=soloist
-      - SLATE_DOORBELL_WHEP_URL=http://mediamtx:8889/doorbell/whep
-      # Deliberately NOT SLATE_STUB_INTEGRATIONS=true right now (temporary,
-      # dated 2026-08-14, see infra/README.md's "Staging: temporarily real
-      # integrations" section) - staging is validating this session's batch
-      # of un-promoted fixes against real Hue/Cast devices before promotion.
-      # Revert to stubbed by uncommenting the line below.
-      # - SLATE_STUB_INTEGRATIONS=true
-    # Same env_file as `server`/`caddy` below - without this, SLATE_ADMIN_PASSWORD
-    # in .env never reaches this container, and every login attempt fails
-    # closed with no visible error (missed when this was added in issue 0.9;
-    # found via a real deploy to the staging host).
-    env_file:
-      - path: .env
-        required: false
-    profiles:
-      - staging
 
   # Doorbell video fan-out (backlog 5.8 Phase 2, spec 3.17). The Eufy
   # FamiLock S3 gives the server ONE H.265 P2P stream; six wall tablets want
@@ -352,11 +304,10 @@ services:
     environment:
       - SLATE_REMOTE_SOCKET_DIR=/run/slate-remote
 
-  # Pull-based updater for STAGING and DEV only since wave 11 (owner,
-  # 2026-09-28): it polls and restarts containers labelled
-  # com.centurylinklabs.watchtower.enable=true, and in this file that is only
-  # `server-staging` (infra/docker-compose.dev.yml adds it back for the dev
-  # host). Production services carry com.slatepanel.updater.enable=true
+  # Pull-based updater for DEV only since wave 11 (owner, 2026-09-28): it polls
+  # and restarts containers labelled com.centurylinklabs.watchtower.enable=true,
+  # which nothing in this file is (infra/docker-compose.dev.yml adds the label
+  # for the dev host). Production services carry com.slatepanel.updater.enable=true
   # instead and are updated by the stack `updater` below, which honours the
   # admin panel's Automatic Updates switch. An install whose updater predates
   # this still has the old labels, and Watchtower keeps updating it exactly
@@ -435,7 +386,6 @@ services:
 
 volumes:
   slate-data:
-  slate-data-staging:
   slate-caddy-data:
   slate-caddy-config:
   slate-soloist-data:
